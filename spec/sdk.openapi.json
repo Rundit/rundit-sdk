@@ -1243,7 +1243,7 @@
     },
     "/api/v2/sdk/company-groups/{id}": {
       "get": {
-        "description": "Returns full fund details. Includes all compact-list fields (id, name, type, currency, logo) plus extended fund metadata: legal name, domicile, management company, GP, vintage year, fund currency, opening and closing dates, legal form, investment policy, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an \"Insufficient API key scopes\" message.)",
+        "description": "Returns full fund details. Includes all compact-list fields (id, name, isDemo, colorId, companyIds) plus extended fund metadata: full name, management company, GP, fund currency, closing dates, legal form, term, endedness, investment focus, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an \"Insufficient API key scopes\" message.)",
         "operationId": "companyGroups.getOne",
         "parameters": [
           {
@@ -5413,7 +5413,7 @@
           },
           "domicile": {
             "type": "string",
-            "description": "Country or jurisdiction of domicile",
+            "description": "Deprecated: no longer maintained in Rundit; will be removed in a later release. Country or jurisdiction of domicile",
             "nullable": true
           },
           "managementCompany": {
@@ -5428,12 +5428,12 @@
           },
           "vintageYear": {
             "type": "number",
-            "description": "Vintage year",
+            "description": "Deprecated: no longer maintained in Rundit; will be removed in a later release. Vintage year",
             "nullable": true
           },
           "fundCurrency": {
             "type": "string",
-            "description": "Fund currency (ISO 4217 code)",
+            "description": "Fund currency",
             "nullable": true
           },
           "closingDates": {
@@ -5525,7 +5525,7 @@
         "properties": {
           "hurdleRateAndCarry": {
             "type": "string",
-            "description": "Hurdle rate and carry",
+            "description": "Deprecated: no longer maintained in Rundit; will be removed in a later release. Hurdle rate and carry",
             "nullable": true
           },
           "managementFees": {
