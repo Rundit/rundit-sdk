@@ -8,6 +8,7 @@
  *   - dist/index.js + dist/index.d.ts (runtime client + types)
  *   - openapi.json (audience-filtered spec, used by check-compatibility.cjs)
  *   - package.json, README.md, AGENTS.md, ai-manifest.json
+ *   - LICENSE when the package has a licence configured
  *   - skills/<skill-dir>/SKILL.md (agent-skill metadata)
  *
  * Why a hand-rolled generator instead of openapi-generator/orval/etc:
@@ -56,6 +57,9 @@ function main() {
       JSON.stringify(createPackageJson(packageConfig, packageVersions[audience] || '0.0.0-development'), null, 2) +
         '\n',
     )
+    if (packageConfig.license) {
+      fs.copyFileSync(path.join(__dirname, 'licenses', packageConfig.license.file), path.join(packageDir, 'LICENSE'))
+    }
     writeFile(
       packageDir,
       'README.md',
@@ -243,6 +247,7 @@ function createPackageJson(packageConfig, version) {
     name: packageConfig.packageName,
     version,
     description: packageConfig.description,
+    ...(packageConfig.license ? { license: packageConfig.license.spdx } : {}),
     // Must point at the repo that publishes these packages (rundit-sdk), not where the
     // API lives (rundit-back) — npm provenance validates repository.url against the
     // building repo and rejects a mismatch (422). git+https is npm's normalized form.
