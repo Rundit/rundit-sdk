@@ -8,6 +8,7 @@
  *
  * Each entry describes:
  *   - packageName / packageDir: published npm name and the folder under packages/
+ *   - license: optional SPDX identifier and licence file to ship with the package
  *   - maturity: 'active' (real consumers) vs 'placeholder' (reserved surface, not yet used)
  *   - factoryName / clientTypeName / optionsTypeName: identifiers baked into the generated
  *     runtime + .d.ts so the public API is stable and predictable
@@ -40,6 +41,7 @@ const sdkPackages = {
     packageName: '@rundit-sdk/client',
     packageDir: 'client',
     description: 'Rundit client SDK for third-party integrations authenticated with a Rundit API key.',
+    license: { spdx: 'MIT', file: 'client-MIT.txt' },
     maturity: 'active',
     factoryName: 'createClient',
     clientTypeName: 'RunditClient',
