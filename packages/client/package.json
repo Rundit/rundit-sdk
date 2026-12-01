@@ -1,7 +1,8 @@
 {
   "name": "@rundit-sdk/client",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "Rundit client SDK for third-party integrations authenticated with a Rundit API key.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Rundit/rundit-sdk.git",

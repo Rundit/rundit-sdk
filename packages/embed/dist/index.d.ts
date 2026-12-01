@@ -486,6 +486,20 @@ export interface SdkCompanyGroupBasicInformationDto {
   legalForm?: string | null
   term?: string | null
   endedness?: string | null
+  businessId?: string | null
+  giin?: string | null
+  fundType?: "private_equity" | "venture_capital" | "hedge_fund" | "real_estate" | "fund_of_funds" | "buyout"
+  financialYearEnd?: string | null
+  targetSize?: number | null
+  inceptionDate?: string | null
+  firstClosingDate?: string | null
+  finalClosingDate?: string | null
+  firstInvestmentDate?: string | null
+  investmentPeriodStart?: string | null
+  investmentPeriodEnd?: string | null
+  termEndDate?: string | null
+  liquidationDate?: string | null
+  extensionTerms?: string | null
 }
 
 export interface SdkCompanyGroupInvestmentFocusDto {
@@ -500,6 +514,8 @@ export interface SdkCompanyGroupInvestmentFocusDto {
   reInvestmentPolicy?: string | null
   otherInvestmentRestrictions?: string | null
   accountingPrinciples?: string | null
+  maximumInvestmentPct?: number | null
+  maximumLeveragePct?: number | null
 }
 
 export interface SdkCompanyGroupKeyEconomicTermsDto {
@@ -507,6 +523,19 @@ export interface SdkCompanyGroupKeyEconomicTermsDto {
   managementFees?: string | null
   carriedInterest?: string | null
   feeOffsets?: string | null
+  gpCommitment?: number | null
+  managementFeeRateInvestmentPeriod?: number | null
+  managementFeeBasisInvestmentPeriod?: "commitment" | "invested_capital" | "active_portfolio_acquisition_cost" | "nav" | "manual"
+  managementFeeRatePostInvestmentPeriod?: number | null
+  managementFeeBasisPostInvestmentPeriod?: "commitment" | "invested_capital" | "active_portfolio_acquisition_cost" | "nav" | "manual"
+  feesOutsideCommitment?: boolean | null
+  keyPersonRuleEnabled?: boolean | null
+  keyPersonFeeShare?: number | null
+  keyPersonRuleEndDate?: string | null
+  hurdleRate?: number | null
+  catchUpRate?: number | null
+  carriedInterestRate?: number | null
+  carriedInterestBasis?: "whole_fund" | "deal_by_deal"
 }
 
 export interface SdkCompanyGroupAifmdDto {
@@ -515,6 +544,11 @@ export interface SdkCompanyGroupAifmdDto {
   countryOfRegulation?: string | null
   independentRiskManager?: string | null
   independentValuer?: string | null
+  sfdrClassification?: "article_6" | "article_8" | "article_9" | "not_applicable"
+  esgPolicy?: string | null
+  esgReport?: string | null
+  esgInformation?: string | null
+  reportingGuidelines?: string | null
 }
 
 export interface SdkCompanyGroupServiceProvidersDto {
@@ -525,6 +559,7 @@ export interface SdkCompanyGroupServiceProvidersDto {
   taxAndRegulatory?: string | null
   lpAdvisoryCommittee?: string | null
   membersOfLpAdvisoryCommittee?: string | null
+  financialAdvisor?: string | null
 }
 
 export interface SdkCompanyGroupDetailsDto {
@@ -1331,7 +1366,7 @@ export interface CompanyGroupsNamespace {
   getAll(query?: CompanyGroupsGetAllQuery, init?: RequestOptions): Promise<CompanyGroupsGetAllResponse>
   /**
    * Get one fund available to the SDK consumer
-   * Returns full fund details. Includes all compact-list fields (id, name, type, currency, logo) plus extended fund metadata: legal name, domicile, management company, GP, vintage year, fund currency, opening and closing dates, legal form, investment policy, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an "Insufficient API key scopes" message.)
+   * Returns full fund details. Includes all compact-list fields (id, name, isDemo, colorId, companyIds) plus extended fund metadata: full name, management company, GP, fund currency, closing dates, legal form, term, endedness, investment focus, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an "Insufficient API key scopes" message.)
    * Parameters: path: id (number)
    * Returns: CompanyGroupsGetOneResponse
    */
@@ -1460,7 +1495,7 @@ export declare const routeManifest: {
   }
   companyGroups: {
     getAll: { method: "GET"; path: "/company-groups"; summary: "List funds available to the SDK consumer"; description: "Returns compact fund metadata (id, name, demo flag, color, member company ids). Filter by `companyGroupIds` and/or `nameSearch` (case-insensitive substring on name; accepts an array to resolve multiple groups in one call with OR semantics — e.g. `nameSearch=[\"fund i\",\"fund ii\"]`). Ordered by fund id ascending."; exampleCall: "client.companyGroups.getAll({ limit: 123 })"; responseType: "CompanyGroupsGetAllResponse"; pathParams: { name: string; type: string; description: string | null }[]; queryParams: { name: string; type: string; required: boolean; description: string | null }[] }
-    getOne: { method: "GET"; path: "/company-groups/:id"; summary: "Get one fund available to the SDK consumer"; description: "Returns full fund details. Includes all compact-list fields (id, name, type, currency, logo) plus extended fund metadata: legal name, domicile, management company, GP, vintage year, fund currency, opening and closing dates, legal form, investment policy, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an \"Insufficient API key scopes\" message.)"; exampleCall: "client.companyGroups.getOne(123)"; responseType: "CompanyGroupsGetOneResponse"; pathParams: { name: string; type: string; description: string | null }[]; queryParams: { name: string; type: string; required: boolean; description: string | null }[] }
+    getOne: { method: "GET"; path: "/company-groups/:id"; summary: "Get one fund available to the SDK consumer"; description: "Returns full fund details. Includes all compact-list fields (id, name, isDemo, colorId, companyIds) plus extended fund metadata: full name, management company, GP, fund currency, closing dates, legal form, term, endedness, investment focus, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an \"Insufficient API key scopes\" message.)"; exampleCall: "client.companyGroups.getOne(123)"; responseType: "CompanyGroupsGetOneResponse"; pathParams: { name: string; type: string; description: string | null }[]; queryParams: { name: string; type: string; required: boolean; description: string | null }[] }
   }
   positions: {
     getPortfolioSummary: { method: "GET"; path: "/positions/portfolio/summary"; summary: "Get portfolio summary with positions and key metrics per company"; description: "Returns position data (invested, fair value, multiple, ROI) and latest monthly metrics as of `date` (today by default). One row per company and fund by default; `groupBy: Company` combines selected accessible funds into one row per company. For top 3 companies by fair value use `groupBy: Company`, `sortBy: fairValue`, `sortDirection: desc`, `limit: 3`, `includeMetrics: false`. Sorting happens before pagination; metrics are loaded only for the returned page. Default metrics are MRR, Cash Balance, Headcount, Net Burn Rate, and Runway. Override with `metricTypeNames` or set `includeMetrics: false` to skip metrics entirely. Without a limit all rows are returned and can be large. Default order is company id, then fund id."; exampleCall: "client.positions.getPortfolioSummary({ currency: 'USD' })"; responseType: "PositionsGetPortfolioSummaryResponse"; pathParams: { name: string; type: string; description: string | null }[]; queryParams: { name: string; type: string; required: boolean; description: string | null }[] }

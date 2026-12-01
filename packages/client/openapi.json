@@ -1243,7 +1243,7 @@
     },
     "/api/v2/sdk/company-groups/{id}": {
       "get": {
-        "description": "Returns full fund details. Includes all compact-list fields (id, name, type, currency, logo) plus extended fund metadata: legal name, domicile, management company, GP, vintage year, fund currency, opening and closing dates, legal form, investment policy, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an \"Insufficient API key scopes\" message.)",
+        "description": "Returns full fund details. Includes all compact-list fields (id, name, isDemo, colorId, companyIds) plus extended fund metadata: full name, management company, GP, fund currency, closing dates, legal form, term, endedness, investment focus, fees, regulatory info, and service providers. Also includes the list of member companies the caller can access. Returns 403 (not 404) both when the fund does not exist and when it is outside the caller's access — existence is deliberately not disclosed. Once the request is authenticated and carries the required scope, a 403 on this route therefore means an unknown or inaccessible id; resolve ids via `GET /company-groups` first. (A missing API key scope also yields 403, with an \"Insufficient API key scopes\" message.)",
         "operationId": "companyGroups.getOne",
         "parameters": [
           {
@@ -5413,7 +5413,7 @@
           },
           "domicile": {
             "type": "string",
-            "description": "Country or jurisdiction of domicile",
+            "description": "Deprecated: no longer maintained in Rundit; will be removed in a later release. Country or jurisdiction of domicile",
             "nullable": true
           },
           "managementCompany": {
@@ -5428,12 +5428,12 @@
           },
           "vintageYear": {
             "type": "number",
-            "description": "Vintage year",
+            "description": "Deprecated: no longer maintained in Rundit; will be removed in a later release. Vintage year",
             "nullable": true
           },
           "fundCurrency": {
             "type": "string",
-            "description": "Fund currency (ISO 4217 code)",
+            "description": "Fund currency",
             "nullable": true
           },
           "closingDates": {
@@ -5456,6 +5456,84 @@
           "endedness": {
             "type": "string",
             "description": "Fund endedness (open/closed)",
+            "nullable": true
+          },
+          "businessId": {
+            "type": "string",
+            "description": "Business ID",
+            "nullable": true
+          },
+          "giin": {
+            "type": "string",
+            "description": "GIIN",
+            "nullable": true
+          },
+          "fundType": {
+            "type": "string",
+            "description": "Fund type",
+            "enum": [
+              "private_equity",
+              "venture_capital",
+              "hedge_fund",
+              "real_estate",
+              "fund_of_funds",
+              "buyout"
+            ],
+            "nullable": true
+          },
+          "financialYearEnd": {
+            "type": "string",
+            "description": "Financial year end (MM-DD)",
+            "nullable": true
+          },
+          "targetSize": {
+            "type": "number",
+            "description": "Target size, in the fund currency",
+            "nullable": true
+          },
+          "inceptionDate": {
+            "type": "string",
+            "description": "Inception date (ISO 8601 date)",
+            "nullable": true
+          },
+          "firstClosingDate": {
+            "type": "string",
+            "description": "First closing date (ISO 8601 date)",
+            "nullable": true
+          },
+          "finalClosingDate": {
+            "type": "string",
+            "description": "Final closing date (ISO 8601 date)",
+            "nullable": true
+          },
+          "firstInvestmentDate": {
+            "type": "string",
+            "description": "First investment date (ISO 8601 date)",
+            "nullable": true
+          },
+          "investmentPeriodStart": {
+            "type": "string",
+            "description": "Investment period start (ISO 8601 date)",
+            "nullable": true
+          },
+          "investmentPeriodEnd": {
+            "type": "string",
+            "description": "Investment period end (ISO 8601 date)",
+            "nullable": true
+          },
+          "termEndDate": {
+            "type": "string",
+            "description": "Term end date (ISO 8601 date)",
+            "nullable": true
+          },
+          "liquidationDate": {
+            "type": "string",
+            "description": "Liquidation date (ISO 8601 date)",
+            "nullable": true
+          },
+          "extensionTerms": {
+            "type": "string",
+            "description": "Extension terms",
             "nullable": true
           }
         }
@@ -5517,6 +5595,16 @@
             "type": "string",
             "description": "Accounting principles",
             "nullable": true
+          },
+          "maximumInvestmentPct": {
+            "type": "number",
+            "description": "Maximum single investment, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "maximumLeveragePct": {
+            "type": "number",
+            "description": "Maximum leverage, in percent (2.5 means 2.5 %)",
+            "nullable": true
           }
         }
       },
@@ -5525,7 +5613,7 @@
         "properties": {
           "hurdleRateAndCarry": {
             "type": "string",
-            "description": "Hurdle rate and carry",
+            "description": "Deprecated: no longer maintained in Rundit; will be removed in a later release. Hurdle rate and carry",
             "nullable": true
           },
           "managementFees": {
@@ -5541,6 +5629,89 @@
           "feeOffsets": {
             "type": "string",
             "description": "Fee offsets",
+            "nullable": true
+          },
+          "gpCommitment": {
+            "type": "number",
+            "description": "GP commitment, in the fund currency",
+            "nullable": true
+          },
+          "managementFeeRateInvestmentPeriod": {
+            "type": "number",
+            "description": "Management fee rate during the investment period, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "managementFeeBasisInvestmentPeriod": {
+            "type": "string",
+            "description": "Management fee basis during the investment period",
+            "enum": [
+              "commitment",
+              "invested_capital",
+              "active_portfolio_acquisition_cost",
+              "nav",
+              "manual"
+            ],
+            "nullable": true
+          },
+          "managementFeeRatePostInvestmentPeriod": {
+            "type": "number",
+            "description": "Management fee rate after the investment period, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "managementFeeBasisPostInvestmentPeriod": {
+            "type": "string",
+            "description": "Management fee basis after the investment period",
+            "enum": [
+              "commitment",
+              "invested_capital",
+              "active_portfolio_acquisition_cost",
+              "nav",
+              "manual"
+            ],
+            "nullable": true
+          },
+          "feesOutsideCommitment": {
+            "type": "boolean",
+            "description": "Whether management fees are paid outside commitments",
+            "nullable": true
+          },
+          "keyPersonRuleEnabled": {
+            "type": "boolean",
+            "description": "Whether a key person rule applies",
+            "nullable": true
+          },
+          "keyPersonFeeShare": {
+            "type": "number",
+            "description": "Share of the management fee charged while the key person rule applies, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "keyPersonRuleEndDate": {
+            "type": "string",
+            "description": "Key person rule end date (ISO 8601 date)",
+            "nullable": true
+          },
+          "hurdleRate": {
+            "type": "number",
+            "description": "Hurdle rate, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "catchUpRate": {
+            "type": "number",
+            "description": "Catch-up rate, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "carriedInterestRate": {
+            "type": "number",
+            "description": "Carried interest rate, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "carriedInterestBasis": {
+            "type": "string",
+            "description": "Carried interest basis",
+            "enum": [
+              "whole_fund",
+              "deal_by_deal"
+            ],
             "nullable": true
           }
         }
@@ -5571,6 +5742,37 @@
           "independentValuer": {
             "type": "string",
             "description": "Independent valuer",
+            "nullable": true
+          },
+          "sfdrClassification": {
+            "type": "string",
+            "description": "SFDR classification",
+            "enum": [
+              "article_6",
+              "article_8",
+              "article_9",
+              "not_applicable"
+            ],
+            "nullable": true
+          },
+          "esgPolicy": {
+            "type": "string",
+            "description": "ESG policy",
+            "nullable": true
+          },
+          "esgReport": {
+            "type": "string",
+            "description": "ESG report",
+            "nullable": true
+          },
+          "esgInformation": {
+            "type": "string",
+            "description": "ESG information",
+            "nullable": true
+          },
+          "reportingGuidelines": {
+            "type": "string",
+            "description": "Reporting guidelines",
             "nullable": true
           }
         }
@@ -5611,6 +5813,11 @@
           "membersOfLpAdvisoryCommittee": {
             "type": "string",
             "description": "Members of LP advisory committee",
+            "nullable": true
+          },
+          "financialAdvisor": {
+            "type": "string",
+            "description": "Financial advisor",
             "nullable": true
           }
         }
