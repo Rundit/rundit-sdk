@@ -1083,25 +1083,25 @@ function schemaToTsType(schema) {
   }
 
   if (schema.oneOf?.length) {
-    return schema.oneOf.map((part) => schemaToTsType(part)).join(' | ')
+    return applyNullable(schema.oneOf.map((part) => schemaToTsType(part)).join(' | '), schema)
   }
 
   if (schema.anyOf?.length) {
-    return schema.anyOf.map((part) => schemaToTsType(part)).join(' | ')
+    return applyNullable(schema.anyOf.map((part) => schemaToTsType(part)).join(' | '), schema)
   }
 
   if (schema.allOf?.length) {
-    return schema.allOf.map((part) => schemaToTsType(part)).join(' & ')
+    return applyNullable(schema.allOf.map((part) => schemaToTsType(part)).join(' & '), schema)
   }
 
   if (schema.enum?.length) {
-    return schema.enum.map((value) => JSON.stringify(value)).join(' | ')
+    return applyNullable(schema.enum.map((value) => JSON.stringify(value)).join(' | '), schema)
   }
 
   if (schema.type === 'array') {
     const itemType = schemaToTsType(schema.items || {})
     const needsParens = / [|&] /.test(itemType)
-    return `${needsParens ? `(${itemType})` : itemType}[]`
+    return applyNullable(`${needsParens ? `(${itemType})` : itemType}[]`, schema)
   }
 
   if (schema.type === 'integer' || schema.type === 'number') {
