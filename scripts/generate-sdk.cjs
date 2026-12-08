@@ -1091,7 +1091,11 @@ function schemaToTsType(schema) {
   }
 
   if (schema.allOf?.length) {
-    return applyNullable(schema.allOf.map((part) => schemaToTsType(part)).join(' & '), schema)
+    const members = schema.allOf.map((part) => {
+      const type = schemaToTsType(part)
+      return type.includes(' | ') ? `(${type})` : type
+    })
+    return applyNullable(members.join(' & '), schema)
   }
 
   if (schema.enum?.length) {
