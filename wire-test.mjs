@@ -14,7 +14,11 @@
 // test runner, no extra dependencies).
 
 import { test } from 'node:test'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 import { createEmbedClient, routeManifest as embedManifest } from './packages/embed/dist/index.js'
@@ -100,6 +104,39 @@ const SUITES = [
     options: { baseUrl: BASE_URL, apiKey: 'rdt_ten_test_api_key' },
   },
 ]
+
+test('query examples preserve scalar, array and object shapes through allOf', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sdk-allof-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const spec = join(dir, 'spec.json')
+  const schemas = { Flags: { type: 'array', items: { type: 'boolean' } } }
+  const queries = {
+    page: { allOf: [{ type: 'integer', minimum: 1 }] },
+    flags: { allOf: [{ $ref: '#/components/schemas/Flags' }, { minItems: 1 }] },
+    filter: {
+      allOf: [
+        { type: 'object', properties: { active: { type: 'boolean' } }, required: ['active'] },
+        { type: 'object', properties: { limit: { type: 'integer' } }, required: ['limit'] },
+      ],
+    },
+  }
+  const get = {
+    operationId: 'items.list',
+    'x-sdk-audiences': ['client'],
+    parameters: Object.entries(queries).map(([name, schema]) => ({ name, in: 'query', required: true, schema })),
+  }
+  writeFileSync(spec, JSON.stringify({ components: { schemas }, paths: { '/items': { get } } }))
+  execFileSync(process.execPath, [fileURLToPath(new URL('./scripts/generate-sdk.cjs', import.meta.url))], {
+    env: { ...process.env, SDK_PRERELEASE_CHANNEL: '', RUNDIT_SDK_OPENAPI_PATH: spec, RUNDIT_SDK_PACKAGES_DIR: dir },
+  })
+  const manifest = JSON.parse(readFileSync(join(dir, 'client', 'ai-manifest.json'), 'utf8'))
+  assert.equal(
+    manifest.namespaces.items[0].exampleCall,
+    'client.items.list({ page: 123, flags: [true], filter: { active: true, limit: 123 } })',
+  )
+  const declarations = readFileSync(join(dir, 'client', 'dist', 'index.d.ts'), 'utf8')
+  assert.match(declarations, /export type Flags = boolean\[\]/)
+})
 
 for (const suite of SUITES) {
   const spec = JSON.parse(readFileSync(new URL(`./packages/${suite.name}/openapi.json`, import.meta.url), 'utf8'))

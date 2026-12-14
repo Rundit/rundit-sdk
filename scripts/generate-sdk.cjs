@@ -786,6 +786,7 @@ function collectRoutesForAudience(spec, audience) {
         description: operation.description,
         pathParams,
         queryParams,
+        parameterSchemas: [...paths, ...queries].map((parameter) => parameter.schema),
         queryTypeName: queryParams.length > 0 ? `${toPascalCase(namespace)}${toPascalCase(operationName)}Query` : null,
         requestBodySchema,
         requestBodyRequired,
@@ -815,33 +816,28 @@ function createQueryExample(parameters, schemas) {
   return `{ ${fields.join(', ')} }`
 }
 
-function resolveSchemaWithRefs(schema, schemas) {
+function resolveExampleSchema(schema, schemas) {
   if (!schema) return {}
-  if (schema.$ref) {
-    const name = refToTypeName(schema.$ref)
-    return resolveSchemaWithRefs(schemas[name] || {}, schemas)
-  }
-  return schema
-}
+  if (schema.$ref) return resolveExampleSchema(schemas[refToTypeName(schema.$ref)], schemas)
+  if (!schema.allOf?.length) return schema
 
-function collectObjectProperties(schema, schemas) {
-  const properties = []
-  const resolved = resolveSchemaWithRefs(schema, schemas)
-  if (resolved.allOf) {
-    resolved.allOf.forEach((part) => {
-      const nested = collectObjectProperties(part, schemas)
-      properties.push(...nested.properties)
-    })
+  // allOf can refine a scalar or array as well as combine object fields.
+  const { allOf, ...own } = schema
+  const parts = [...allOf.map((part) => resolveExampleSchema(part, schemas)), own]
+  if (!parts.some((part) => part.type === 'object' || part.properties || part.additionalProperties)) {
+    return Object.assign({}, ...parts)
   }
-  const required = new Set(resolved.required || [])
-  Object.entries(resolved.properties || {}).forEach(([name, propertySchema]) => {
-    properties.push({ name, required: required.has(name), schema: propertySchema })
-  })
-  return { properties }
+
+  return {
+    ...own,
+    type: 'object',
+    properties: Object.assign({}, ...parts.map((part) => part.properties)),
+    required: [...new Set(parts.flatMap((part) => part.required || []))],
+  }
 }
 
 function exampleValueFromSchema(name, schema, schemas) {
-  const resolved = resolveSchemaWithRefs(schema, schemas)
+  const resolved = resolveExampleSchema(schema, schemas)
 
   if (resolved.example !== undefined) {
     return JSON.stringify(resolved.example)
@@ -856,14 +852,12 @@ function exampleValueFromSchema(name, schema, schemas) {
     const itemValue = exampleValueFromSchema(name, resolved.items || {}, schemas)
     return `[${itemValue}]`
   }
-  if (resolved.type === 'object' || resolved.properties || resolved.allOf) {
-    const { properties } = collectObjectProperties(resolved, schemas)
-    const requiredNested = properties.filter((property) => property.required)
-    if (!requiredNested.length) return '{}'
-    const fragments = requiredNested.map(
-      (property) =>
-        `${quotePropertyNameIfNeeded(property.name)}: ${exampleValueFromSchema(property.name, property.schema, schemas)}`,
-    )
+  if (resolved.type === 'object' || resolved.properties) {
+    const required = new Set(resolved.required || [])
+    const fragments = Object.entries(resolved.properties || {})
+      .filter(([key]) => required.has(key))
+      .map(([key, value]) => `${quotePropertyNameIfNeeded(key)}: ${exampleValueFromSchema(key, value, schemas)}`)
+    if (!fragments.length) return '{}'
     return `{ ${fragments.join(', ')} }`
   }
 
@@ -875,6 +869,7 @@ function buildTypeContext(spec, routes) {
   const referencedSchemaNames = new Set()
 
   routes.forEach((route) => {
+    route.parameterSchemas.forEach((schema) => collectReferencedSchemaNames(schema, referencedSchemaNames))
     collectReferencedSchemaNames(route.responseSchema, referencedSchemaNames)
     if (route.requestBodySchema) {
       collectReferencedSchemaNames(route.requestBodySchema, referencedSchemaNames)
