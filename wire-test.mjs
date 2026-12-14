@@ -14,6 +14,7 @@
 // test runner, no extra dependencies).
 
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 import { createEmbedClient, routeManifest as embedManifest } from './packages/embed/dist/index.js'
@@ -101,6 +102,27 @@ const SUITES = [
 ]
 
 for (const suite of SUITES) {
+  const spec = JSON.parse(readFileSync(new URL(`./packages/${suite.name}/openapi.json`, import.meta.url), 'utf8'))
+  for (const methods of Object.values(spec.paths)) {
+    for (const operation of Object.values(methods)) {
+      const media = operation.requestBody?.content?.['application/json']
+      const example = media?.example !== undefined ? media.example : media?.examples?.request?.value
+      const uuidPath = operation.parameters?.some((p) => p.in === 'path' && p.schema?.format === 'uuid')
+      if (example === undefined && !uuidPath) continue
+
+      test(`${suite.name}: ${operation.operationId} uses documented request examples and UUID path formats`, () => {
+        const [namespace, method] = (operation.operationId || '').split('.')
+        const route = suite.manifest[operation['x-sdk-namespace'] || namespace][operation['x-sdk-operation'] || method]
+        if (uuidPath) {
+          assert.match(route.exampleCall, /[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}/i)
+        }
+        if (example !== undefined) {
+          assert.ok(route.exampleCall.includes(JSON.stringify(example)), route.exampleCall)
+        }
+      })
+    }
+  }
+
   for (const [namespace, ops] of Object.entries(suite.manifest)) {
     for (const [operation, route] of Object.entries(ops)) {
       test(`${suite.name}: ${namespace}.${operation} ${route.method} ${route.path}`, async () => {
