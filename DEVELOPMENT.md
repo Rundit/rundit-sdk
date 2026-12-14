@@ -1,9 +1,7 @@
 # Developing and publishing the Rundit SDK
 
-This public repository generates [@rundit-sdk/client](packages/client/README.md) and
+This repository generates [@rundit-sdk/client](packages/client/README.md) and
 [@rundit-sdk/embed](packages/embed/README.md) from [the OpenAPI contract](spec/sdk.openapi.json).
-The API is defined in `rundit-platform/rundit-backend/src/sdk-api/`. Only the emitted
-spec crosses from the private Platform monorepo into this repository.
 
 ## Work from the committed spec
 
@@ -29,70 +27,41 @@ npm run sdk:detect-drift -- rc
 SDK_DIST_TAG=rc npm run sdk:check-compatibility
 ```
 
-## Test a Platform API change locally
+## Publishing to npm
 
-Contributors with Platform access can use sibling `rundit-platform/` and `rundit-sdk/`
-checkouts. Install dependencies once with `npm ci` here and `npm install` in Platform.
-Check for uncommitted changes in `spec/` and `packages/` before the next step.
+[Publish SDK Packages](.github/workflows/publish.yml) runs when a push to either
+branch below changes `spec/sdk.openapi.json`. Maintainers can also run it manually.
+The workflow uses npm trusted publishing with provenance.
 
-From the **Platform root**, run
-
-```sh
-npm run build:local -w rundit-mcp -- --regen-sdk
-```
-
-This emits the backend spec, replaces `spec/sdk.openapi.json` here, regenerates the
-SDK, links Platform's installed client to `packages/client` and rebuilds the MCP server.
-Use `--sdk-dir=/absolute/path/to/rundit-sdk` after `--regen-sdk` for a different checkout.
-Run the SDK checks above from this repository after regeneration.
-
-To switch Platform back to its published dependency, run
-`npm run build:local -w rundit-mcp -- --remove` there. This runs `npm install` in Platform.
-Review both working trees afterwards. Removing the link leaves local SDK output in place.
-Leave the spec sync and release commits to CI.
-
-## How a spec reaches npm
-
-Platform's `.github/workflows/pipeline.yml` generates the spec during backend checks.
-When deployment is enabled and the backend deploy succeeds, the selected `ship-sdk-spec`
-job uses a GitHub App to push a changed spec to the SDK branch configured in
-`.github/deploy-targets.yml`. The test target maps Platform `main` to SDK `develop`.
-Check the target configuration before assuming another environment ships a spec.
-
-[Publish SDK Packages](.github/workflows/publish.yml) runs on pushes that change
-`spec/sdk.openapi.json` on these SDK branches, or on manual dispatch.
-
-| SDK branch | npm tag | Version and repository updates |
+| SDK branch | npm tag | Release |
 | --- | --- | --- |
-| `develop` | `rc` | For each package, take the higher of its version in `versions.json` and its npm `latest` version, bump the patch, then append `-rc.<run_number>`. Preview output stays in CI. |
-| `production` | `latest` | Bump `versions.json`, regenerate, publish, then commit `packages/` and `versions.json` back to the branch. |
+| `develop` | `rc` | Preview packages are published without committing the generated output. |
+| `production` | `latest` | The workflow bumps `versions.json`, regenerates and publishes the packages, then commits `packages/` and `versions.json` to the branch. |
 
-1. Generate from the committed spec. The drift check compares only `paths` and
-   `components` in each package's generated `openapi.json` with those in the package
-   published under the target npm tag. If they match for both packages, CI skips
-   publication. To publish a generator-only fix that changes runtime code, types or
-   documentation without changing those fields, run the workflow manually with
-   `force_publish=true`.
-2. Before publishing, check the surface, wire contract and compatibility with that tag.
-   Breaking changes warn for pre-1.0 packages by default. Set `SDK_ENFORCE_BREAKING=true`
-   locally to enforce the gate there too. The manual `allow_breaking` input permits an
-   intentional break independently of `force_publish`.
-3. The workflow currently sets the bump to **patch** for both channels.
-   `npm run sdk:classify-bump -- latest` is available for analysis. Its result does
-   not determine the release version.
-4. Publish with npm provenance. After a successful publish the workflow requests a
-   hosted MCP rebuild, even if the stable source commit fails. Check the rollout
-   separately before retrying a failed run. Platform also checks the publish run
-   and npm tag before deploying MCP for a new SDK release.
+### When a release runs
 
-## Maintainer checklist
+The drift check compares only `paths` and `components` in each generated
+`openapi.json` with the corresponding file published under the target npm tag.
+If both packages match, the workflow skips publication.
 
-- The Platform GitHub App needs access to push the spec and read workflow runs in
-  `Rundit/rundit-sdk`. Branch rules must also permit the stable release commit from
-  GitHub Actions. Check both identities when investigating push failures.
-- Both npm packages use GitHub Actions trusted publishing with owner `Rundit`,
-  repository `rundit-sdk` and workflow filename `publish.yml`. The job updates npm
-  and requests `id-token: write` for OIDC and `contents: write` for release commits.
-- Keep the Cloud 66 hooks for the MCP service in `CLOUD66_MCP_REDEPLOY_HOOK_TEST`
-  (preview) and `CLOUD66_MCP_REDEPLOY_HOOK_PROD` (stable). Check the build and
-  deployment in Cloud 66 without logging hook URLs.
+To publish a generator-only fix that changes runtime code, types or documentation
+without changing those fields, run the workflow manually on the intended branch
+with `force_publish=true`. This bypasses the drift check. The surface, wire contract
+and compatibility checks still run.
+
+The compatibility check compares each package with the target npm tag. Breaking
+changes produce warnings by default for pre-1.0 packages. Set
+`SDK_ENFORCE_BREAKING=true` locally to make them fail the check. For intentional
+breaking changes, the manual workflow accepts `allow_breaking` independently of
+`force_publish`.
+
+### How versions are chosen
+
+The workflow currently uses a **patch** bump for both channels. For each preview
+package, the generator takes the higher of the version in [versions.json](versions.json)
+and the version tagged `latest` on npm. It increments the patch and appends
+`-rc.<run_number>`. For example, if the file declares `0.3.0` and npm lists
+`0.3.8` as stable, workflow run 42 produces `0.3.9-rc.42`.
+
+Use `npm run sdk:classify-bump -- latest` to assess the scope of a change.
+The workflow selects its bump independently of this command.
