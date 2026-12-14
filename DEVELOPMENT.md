@@ -64,11 +64,15 @@ Check the target configuration before assuming another environment ships a spec.
 
 | SDK branch | npm tag | Version and repository updates |
 | --- | --- | --- |
-| `develop` | `rc` | Next patch from `versions.json` with `-rc.<run_number>` appended. Preview output stays in CI. |
+| `develop` | `rc` | For each package, take the higher of its version in `versions.json` and its npm `latest` version, bump the patch, then append `-rc.<run_number>`. Preview output stays in CI. |
 | `production` | `latest` | Bump `versions.json`, regenerate, publish, then commit `packages/` and `versions.json` back to the branch. |
 
-1. Generate from the committed spec and compare the result with the target npm tag.
-   Matching output skips publication unless a manual run sets `force_publish`.
+1. Generate from the committed spec. The drift check compares only `paths` and
+   `components` in each package's generated `openapi.json` with those in the package
+   published under the target npm tag. If they match for both packages, CI skips
+   publication. To publish a generator-only fix that changes runtime code, types or
+   documentation without changing those fields, run the workflow manually with
+   `force_publish=true`.
 2. Before publishing, check the surface, wire contract and compatibility with that tag.
    Breaking changes warn for pre-1.0 packages by default. Set `SDK_ENFORCE_BREAKING=true`
    locally to enforce the gate there too. The manual `allow_breaking` input permits an
