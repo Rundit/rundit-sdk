@@ -5690,9 +5690,26 @@
             "description": "Key person rule end date (ISO 8601 date)",
             "nullable": true
           },
+          "hurdleType": {
+            "type": "string",
+            "description": "What LPs must reach before carried interest: an IRR, a multiple of paid-in capital, or both",
+            "enum": [
+              "none",
+              "irr",
+              "multiple",
+              "irr_and_multiple",
+              "irr_or_multiple"
+            ],
+            "nullable": true
+          },
           "hurdleRate": {
             "type": "number",
-            "description": "Hurdle rate, in percent (2.5 means 2.5 %)",
+            "description": "IRR hurdle, in percent (2.5 means 2.5 %)",
+            "nullable": true
+          },
+          "hurdleMultiple": {
+            "type": "number",
+            "description": "Multiple hurdle: LPs must receive this multiple of their paid-in capital (1.5 means 1.5x)",
             "nullable": true
           },
           "catchUpRate": {
