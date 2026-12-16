@@ -13,6 +13,7 @@
  */
 
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
 const { execFileSync } = require('child_process')
 const { sdkPackages } = require('./contract.cjs')
@@ -119,6 +120,18 @@ function lineNumberAt(content, index) {
   return line
 }
 
+// Check the calls advertised to users and agents without executing any of them.
+function writeExampleFixture(dir, { packageDir, clientTypeName }) {
+  const pkg = path.join(packagesRootDir, packageDir)
+  const manifest = JSON.parse(fs.readFileSync(path.join(pkg, 'ai-manifest.json'), 'utf8'))
+  const calls = Object.values(manifest.namespaces).flat().map((route) => route.exampleCall)
+  const entry = JSON.stringify(path.join(pkg, 'dist/index.js'))
+  const file = path.join(dir, packageDir + '.ts')
+  const source = [`import type { ${clientTypeName} } from ${entry}`, `declare const client: ${clientTypeName}`, ...calls]
+  fs.writeFileSync(file, source.join('\n'))
+  return file
+}
+
 function runConsumerTypecheck() {
   const consumerFile = path.join(rootDir, 'consumer-typecheck.ts')
   if (!fs.existsSync(consumerFile)) {
@@ -126,7 +139,9 @@ function runConsumerTypecheck() {
     return
   }
 
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sdk-examples-'))
   try {
+    const examples = Object.values(sdkPackages).map((config) => writeExampleFixture(dir, config))
     execFileSync(
       'npx',
       [
@@ -141,6 +156,7 @@ function runConsumerTypecheck() {
         '--strict',
         '--skipLibCheck',
         consumerFile,
+        ...examples,
       ],
       { cwd: rootDir, stdio: 'pipe' },
     )
@@ -148,6 +164,8 @@ function runConsumerTypecheck() {
     const stdout = error.stdout ? error.stdout.toString() : ''
     const stderr = error.stderr ? error.stderr.toString() : ''
     findings.push(`[consumer-typecheck] failed:\n${stdout}${stderr}`)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
   }
 }
 

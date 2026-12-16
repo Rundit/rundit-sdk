@@ -757,27 +757,24 @@ function collectRoutesForAudience(spec, audience) {
       const namespace = operation['x-sdk-namespace'] || parsedOperationId.namespace
       const operationName = operation['x-sdk-operation'] || parsedOperationId.operation
       const parameters = operation.parameters || []
-      const pathParams = parameters
-        .filter((parameter) => parameter.in === 'path')
-        .map((parameter) => ({
-          name: parameter.name,
-          type: schemaToTsType(parameter.schema || {}),
-          description: parameter.description || null,
-        }))
-      const queryParams = parameters
-        .filter((parameter) => parameter.in === 'query')
-        .map((parameter) => ({
-          name: parameter.name,
-          required: Boolean(parameter.required),
-          type: schemaToTsType(parameter.schema || {}),
-          description: parameter.description || null,
-        }))
+      const paths = parameters.filter((parameter) => parameter.in === 'path')
+      const pathParams = paths.map((parameter) => ({
+        name: parameter.name,
+        type: schemaToTsType(parameter.schema || {}),
+        description: parameter.description || null,
+      }))
+      const queries = parameters.filter((parameter) => parameter.in === 'query')
+      const queryParams = queries.map((parameter) => ({
+        name: parameter.name,
+        required: Boolean(parameter.required),
+        type: schemaToTsType(parameter.schema || {}),
+        description: parameter.description || null,
+      }))
 
-      const requestBodySchema = operation.requestBody?.content?.['application/json']?.schema || null
+      const media = operation.requestBody?.content?.['application/json']
+      const requestBodySchema = media?.schema || null
       const requestBodyRequired = Boolean(operation.requestBody?.required)
-      const bodyExample = requestBodySchema
-        ? createRequestBodyExample(requestBodySchema, spec.components?.schemas || {})
-        : null
+      const schemas = spec.components?.schemas || {}
 
       return {
         namespace,
@@ -789,57 +786,58 @@ function collectRoutesForAudience(spec, audience) {
         description: operation.description,
         pathParams,
         queryParams,
+        parameterSchemas: [...paths, ...queries].map((parameter) => parameter.schema),
         queryTypeName: queryParams.length > 0 ? `${toPascalCase(namespace)}${toPascalCase(operationName)}Query` : null,
         requestBodySchema,
         requestBodyRequired,
         bodyTypeName: requestBodySchema ? `${toPascalCase(namespace)}${toPascalCase(operationName)}Body` : null,
-        bodyExample,
+        bodyExample: requestBodySchema ? exampleFor(media, 'body', schemas) : null,
+        pathExamples: paths.map((parameter) => exampleFor(parameter, parameter.name, schemas)),
+        queryExample: queries.length ? createQueryExample(queries, schemas) : null,
         responseTypeName: `${toPascalCase(namespace)}${toPascalCase(operationName)}Response`,
         responseSchema: resolveSuccessSchema(operation.responses || {}),
       }
     })
 }
 
-function createRequestBodyExample(bodySchema, schemas) {
-  const resolved = resolveSchemaWithRefs(bodySchema, schemas)
-  const { properties } = collectObjectProperties(resolved, schemas)
-  const requiredFields = properties.filter((property) => property.required)
-  if (!requiredFields.length) return '{}'
-
-  const fragments = requiredFields.map((property) => {
-    const value = exampleValueFromSchema(property.name, property.schema, schemas)
-    return `${quotePropertyNameIfNeeded(property.name)}: ${value}`
-  })
-  return `{ ${fragments.join(', ')} }`
+function exampleFor(source, name, schemas) {
+  if (source.example !== undefined) return JSON.stringify(source.example)
+  const named = Object.values(source.examples || {}).find((example) => example.value !== undefined)
+  if (named) return JSON.stringify(named.value)
+  return exampleValueFromSchema(name, source.schema, schemas)
 }
 
-function resolveSchemaWithRefs(schema, schemas) {
+function createQueryExample(parameters, schemas) {
+  const required = parameters.filter((parameter) => parameter.required)
+  const selected = required.length ? required : parameters.slice(0, 1)
+  const fields = selected.map((param) =>
+    `${quotePropertyNameIfNeeded(param.name)}: ${exampleFor(param, param.name, schemas)}`,
+  )
+  return `{ ${fields.join(', ')} }`
+}
+
+function resolveExampleSchema(schema, schemas) {
   if (!schema) return {}
-  if (schema.$ref) {
-    const name = refToTypeName(schema.$ref)
-    return resolveSchemaWithRefs(schemas[name] || {}, schemas)
-  }
-  return schema
-}
+  if (schema.$ref) return resolveExampleSchema(schemas[refToTypeName(schema.$ref)], schemas)
+  if (!schema.allOf?.length) return schema
 
-function collectObjectProperties(schema, schemas) {
-  const properties = []
-  const resolved = resolveSchemaWithRefs(schema, schemas)
-  if (resolved.allOf) {
-    resolved.allOf.forEach((part) => {
-      const nested = collectObjectProperties(part, schemas)
-      properties.push(...nested.properties)
-    })
+  // allOf can refine a scalar or array as well as combine object fields.
+  const { allOf, ...own } = schema
+  const parts = [...allOf.map((part) => resolveExampleSchema(part, schemas)), own]
+  if (!parts.some((part) => part.type === 'object' || part.properties || part.additionalProperties)) {
+    return Object.assign({}, ...parts)
   }
-  const required = new Set(resolved.required || [])
-  Object.entries(resolved.properties || {}).forEach(([name, propertySchema]) => {
-    properties.push({ name, required: required.has(name), schema: propertySchema })
-  })
-  return { properties }
+
+  return {
+    ...own,
+    type: 'object',
+    properties: Object.assign({}, ...parts.map((part) => part.properties)),
+    required: [...new Set(parts.flatMap((part) => part.required || []))],
+  }
 }
 
 function exampleValueFromSchema(name, schema, schemas) {
-  const resolved = resolveSchemaWithRefs(schema, schemas)
+  const resolved = resolveExampleSchema(schema, schemas)
 
   if (resolved.example !== undefined) {
     return JSON.stringify(resolved.example)
@@ -847,22 +845,23 @@ function exampleValueFromSchema(name, schema, schemas) {
   if (Array.isArray(resolved.enum) && resolved.enum.length > 0) {
     return JSON.stringify(resolved.enum[0])
   }
+  if (resolved.format === 'uuid') {
+    return JSON.stringify('11111111-1111-4111-8111-111111111111')
+  }
   if (resolved.type === 'array') {
     const itemValue = exampleValueFromSchema(name, resolved.items || {}, schemas)
     return `[${itemValue}]`
   }
   if (resolved.type === 'object' || resolved.properties) {
-    const { properties } = collectObjectProperties(resolved, schemas)
-    const requiredNested = properties.filter((property) => property.required)
-    if (!requiredNested.length) return '{}'
-    const fragments = requiredNested.map(
-      (property) =>
-        `${quotePropertyNameIfNeeded(property.name)}: ${exampleValueFromSchema(property.name, property.schema, schemas)}`,
-    )
+    const required = new Set(resolved.required || [])
+    const fragments = Object.entries(resolved.properties || {})
+      .filter(([key]) => required.has(key))
+      .map(([key, value]) => `${quotePropertyNameIfNeeded(key)}: ${exampleValueFromSchema(key, value, schemas)}`)
+    if (!fragments.length) return '{}'
     return `{ ${fragments.join(', ')} }`
   }
 
-  return createExampleValue(name, schemaToTsType(resolved), false)
+  return createExampleValue(name, schemaToTsType(resolved))
 }
 
 function buildTypeContext(spec, routes) {
@@ -870,6 +869,7 @@ function buildTypeContext(spec, routes) {
   const referencedSchemaNames = new Set()
 
   routes.forEach((route) => {
+    route.parameterSchemas.forEach((schema) => collectReferencedSchemaNames(schema, referencedSchemaNames))
     collectReferencedSchemaNames(route.responseSchema, referencedSchemaNames)
     if (route.requestBodySchema) {
       collectReferencedSchemaNames(route.requestBodySchema, referencedSchemaNames)
@@ -951,7 +951,8 @@ function createMethodSignature(route) {
   }
 
   if (route.queryTypeName) {
-    args.push(`query?: ${route.queryTypeName}`)
+    const required = route.queryParams.some((parameter) => parameter.required)
+    args.push(`query${required ? '' : '?'}: ${route.queryTypeName}`)
   }
 
   args.push('init?: RequestOptions')
@@ -1034,8 +1035,12 @@ function buildNamespaceMap(routes) {
   }, {})
 }
 
+function isTypedMap(schema) {
+  return typeof schema.additionalProperties === 'object' && !Object.keys(schema.properties || {}).length && !schema.allOf
+}
+
 function createSchemaDeclaration(schemaName, schema, schemas) {
-  if (schema.type === 'object' || schema.properties || schema.allOf) {
+  if (!isTypedMap(schema) && (schema.type === 'object' || schema.properties || schema.allOf)) {
     const { properties, extendsTypes } = resolveObjectSchema(schema, schemas)
     const lines = properties.map((property) => {
       const propertyType = schemaToTsType(property.schema)
@@ -1083,25 +1088,29 @@ function schemaToTsType(schema) {
   }
 
   if (schema.oneOf?.length) {
-    return schema.oneOf.map((part) => schemaToTsType(part)).join(' | ')
+    return applyNullable(schema.oneOf.map((part) => schemaToTsType(part)).join(' | '), schema)
   }
 
   if (schema.anyOf?.length) {
-    return schema.anyOf.map((part) => schemaToTsType(part)).join(' | ')
+    return applyNullable(schema.anyOf.map((part) => schemaToTsType(part)).join(' | '), schema)
   }
 
   if (schema.allOf?.length) {
-    return schema.allOf.map((part) => schemaToTsType(part)).join(' & ')
+    const members = schema.allOf.map((part) => {
+      const type = schemaToTsType(part)
+      return type.includes(' | ') ? `(${type})` : type
+    })
+    return applyNullable(members.join(' & '), schema)
   }
 
   if (schema.enum?.length) {
-    return schema.enum.map((value) => JSON.stringify(value)).join(' | ')
+    return applyNullable(schema.enum.map((value) => JSON.stringify(value)).join(' | '), schema)
   }
 
   if (schema.type === 'array') {
     const itemType = schemaToTsType(schema.items || {})
     const needsParens = / [|&] /.test(itemType)
-    return `${needsParens ? `(${itemType})` : itemType}[]`
+    return applyNullable(`${needsParens ? `(${itemType})` : itemType}[]`, schema)
   }
 
   if (schema.type === 'integer' || schema.type === 'number') {
@@ -1114,6 +1123,11 @@ function schemaToTsType(schema) {
 
   if (schema.type === 'string') {
     return applyNullable('string', schema)
+  }
+
+  if (isTypedMap(schema)) {
+    const value = schemaToTsType(schema.additionalProperties)
+    return applyNullable(`Record<string, ${value}>`, schema)
   }
 
   if (schema.type === 'object' || schema.properties) {
@@ -1146,6 +1160,7 @@ function collectReferencedSchemaNames(schema, target) {
 
   const nestedSchemas = []
   if (schema.items) nestedSchemas.push(schema.items)
+  if (typeof schema.additionalProperties === 'object') nestedSchemas.push(schema.additionalProperties)
   if (schema.properties) nestedSchemas.push(...Object.values(schema.properties))
   if (schema.oneOf) nestedSchemas.push(...schema.oneOf)
   if (schema.anyOf) nestedSchemas.push(...schema.anyOf)
@@ -1230,37 +1245,27 @@ function createNamespaceReadmeSection(namespace, routes) {
 }
 
 function createExampleCall(route) {
-  const args = []
-
-  route.pathParams.forEach((param) => {
-    args.push(createExampleValue(param.name, param.type, false))
-  })
+  const args = [...route.pathExamples]
 
   if (route.bodyTypeName) {
     args.push(route.bodyExample || '{}')
   }
 
-  if (route.queryParams.length > 0) {
-    const requiredParams = route.queryParams.filter((param) => param.required)
-    const paramsForExample = requiredParams.length > 0 ? requiredParams : route.queryParams.slice(0, 1)
-    const queryFields = paramsForExample.map(
-      (param) => `${quotePropertyNameIfNeeded(param.name)}: ${createExampleValue(param.name, param.type, true)}`,
-    )
-
-    args.push(`{ ${queryFields.join(', ')} }`)
+  if (route.queryExample) {
+    args.push(route.queryExample)
   }
 
   return `client.${route.namespace}.${route.operation}(${args.join(', ')})`
 }
 
-function createExampleValue(name, type, isQuery) {
+function createExampleValue(name, type) {
   if (type.includes('[]')) {
     if (type.includes('number')) return '[123]'
     return `['example']`
   }
 
   if (type.includes('number')) {
-    return isQuery && name.toLowerCase().includes('ids') ? '[123]' : '123'
+    return '123'
   }
 
   if (type.includes('boolean')) {
