@@ -1038,10 +1038,12 @@
                                     "type": "string"
                                   },
                                   "issueDate": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "nullable": true
                                   },
                                   "dueDate": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "nullable": true
                                   },
                                   "currency": {
                                     "type": "string"
@@ -1073,10 +1075,12 @@
                                         "type": "string"
                                       },
                                       "issueDate": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "nullable": true
                                       },
                                       "dueDate": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "nullable": true
                                       },
                                       "currency": {
                                         "type": "string"
@@ -1167,10 +1171,12 @@
                                     "type": "string"
                                   },
                                   "distributionDate": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "nullable": true
                                   },
                                   "paymentDate": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "nullable": true
                                   },
                                   "currency": {
                                     "type": "string"
@@ -1202,10 +1208,12 @@
                                         "type": "string"
                                       },
                                       "distributionDate": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "nullable": true
                                       },
                                       "paymentDate": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "nullable": true
                                       },
                                       "currency": {
                                         "type": "string"
@@ -10663,17 +10671,9 @@
       "HistoricalCapitalCallDto": {
         "type": "object",
         "properties": {
-          "issueDate": {
-            "type": "string",
-            "format": "date"
-          },
           "transferCutoffDate": {
             "type": "string",
             "nullable": true,
-            "format": "date"
-          },
-          "dueDate": {
-            "type": "string",
             "format": "date"
           },
           "allocations": {
@@ -10702,15 +10702,23 @@
               "$ref": "#/components/schemas/CapitalCallShareAdjustmentDto"
             }
           },
+          "issueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
           "sentDate": {
             "type": "string",
             "format": "date"
           }
         },
         "required": [
+          "allocations",
           "issueDate",
           "dueDate",
-          "allocations",
           "sentDate"
         ]
       },
@@ -10821,17 +10829,9 @@
       "HistoricalDistributionDto": {
         "type": "object",
         "properties": {
-          "distributionDate": {
-            "type": "string",
-            "format": "date"
-          },
           "transferCutoffDate": {
             "type": "string",
             "nullable": true,
-            "format": "date"
-          },
-          "paymentDate": {
-            "type": "string",
             "format": "date"
           },
           "allocationBasis": {
@@ -10865,17 +10865,25 @@
               "$ref": "#/components/schemas/DistributionAdjustmentDto"
             }
           },
+          "distributionDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date"
+          },
           "sentDate": {
             "type": "string",
             "format": "date"
           }
         },
         "required": [
-          "distributionDate",
-          "paymentDate",
           "allocationBasis",
           "notes",
           "components",
+          "distributionDate",
+          "paymentDate",
           "sentDate"
         ]
       },
