@@ -7932,13 +7932,16 @@
           "transferredAmount": {
             "type": "number"
           },
+          "transferredPercentage": {
+            "type": "number",
+            "description": "Percentage of the remaining commitment, instead of an amount"
+          },
           "autoJoin": {
             "type": "boolean"
           }
         },
         "required": [
-          "transfereeInvestorId",
-          "transferredAmount"
+          "transfereeInvestorId"
         ]
       },
       "UnitTransferPreviewDto": {
@@ -7947,6 +7950,11 @@
           "transferorCommitmentId": {
             "type": "string",
             "format": "uuid"
+          },
+          "beforeTransferId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "effectiveDate": {
             "type": "string",
@@ -10671,6 +10679,9 @@
       "HistoricalCapitalCallDto": {
         "type": "object",
         "properties": {
+          "callNumber": {
+            "type": "number"
+          },
           "transferCutoffDate": {
             "type": "string",
             "nullable": true,
@@ -10829,6 +10840,9 @@
       "HistoricalDistributionDto": {
         "type": "object",
         "properties": {
+          "distributionNumber": {
+            "type": "number"
+          },
           "transferCutoffDate": {
             "type": "string",
             "nullable": true,
@@ -10912,6 +10926,11 @@
           "transferorCommitmentId": {
             "type": "string",
             "format": "uuid"
+          },
+          "beforeTransferId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "effectiveDate": {
             "type": "string",
