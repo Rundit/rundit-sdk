@@ -2453,7 +2453,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Record historical calls, distributions and transfers without emailing investors. Supply row id to correct existing history. Component types, transfer drafts and recalculation are also available under their normal fund rules. Post transfers before dependent fees and calls in separate batches using the draft receipt fingerprint. Supply full corrected allocations and adjustments, omitted distribution adjustments reset. recalculate:{} processes all pending records.",
+        "summary": "Record historical calls, distributions and transfers without emailing investors. Supply row id to correct existing history. Use returnToDraft with kind, id and reason to withdraw a recorded or sent call or distribution from calculations before a separate removeRecords request. Component types, transfer drafts and recalculation are also available under their normal fund rules. Post transfers before dependent fees and calls in separate batches using the draft receipt fingerprint. Supply full corrected allocations and adjustments, omitted distribution adjustments reset. recalculate:{} processes all pending records.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -2531,7 +2531,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Remove onboarding records with a reason per row. Membership uses investorId as id, preserves the shared profile and only cascades when explicitly requested. Preview removal before writing. Historical calls, distributions and transfers are reopened and removed atomically when dependencies permit. Revoking an equalization waiver uses the closing ID. Use importHistoricalTransactions with recalculate:{} to refresh automatically recalculable records.",
+        "summary": "Remove onboarding records with a reason per row. For recorded or sent calls and distributions, first use importHistoricalTransactions with returnToDraft in a separate request. Drafts, reversed records and canceled calls can be removed directly. Preview removal before writing. Historical transfers are reopened and removed atomically when dependencies permit. Membership uses investorId as id, preserves the shared profile and only cascades when explicitly requested. Revoking an equalization waiver uses the closing ID. Use importHistoricalTransactions with recalculate:{} to refresh automatically recalculable records.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -10537,6 +10537,34 @@
           "idempotencyKey"
         ]
       },
+      "ReturnToDraftRowDto": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "Optional source row reference echoed in the receipt and validation errors."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "capital_call",
+              "distribution"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "reason"
+        ]
+      },
       "RecalculationRecordDto": {
         "type": "object",
         "properties": {
@@ -11058,6 +11086,15 @@
             "minLength": 1,
             "maxLength": 128,
             "pattern": "\\S"
+          },
+          "returnToDraft": {
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Up to 100 rows per list, 1,000 items per nested array, and 10,000 array items across the request.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnToDraftRowDto"
+            }
           },
           "recalculate": {
             "$ref": "#/components/schemas/RecalculationRunDto"
