@@ -456,7 +456,8 @@
                                 "type": "string"
                               },
                               "commitmentDate": {
-                                "type": "string"
+                                "type": "string",
+                                "format": "date"
                               },
                               "amount": {
                                 "type": "number"
@@ -513,7 +514,8 @@
                                     "type": "number"
                                   },
                                   "closingDate": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "date"
                                   }
                                 },
                                 "required": [
@@ -546,7 +548,8 @@
                                             "type": "number"
                                           },
                                           "closingDate": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "format": "date"
                                           }
                                         },
                                         "required": [
@@ -571,7 +574,8 @@
                                             "type": "number"
                                           },
                                           "date": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "format": "date"
                                           }
                                         },
                                         "required": [
@@ -675,10 +679,12 @@
                                     "type": "string"
                                   },
                                   "periodStart": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "date"
                                   },
                                   "periodEnd": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "date"
                                   },
                                   "totalFeeAmount": {
                                     "type": "number",
@@ -711,10 +717,12 @@
                                         "type": "string"
                                       },
                                       "periodStart": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "format": "date"
                                       },
                                       "periodEnd": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "format": "date"
                                       },
                                       "totalFeeAmount": {
                                         "type": "number",
@@ -1039,10 +1047,12 @@
                                   },
                                   "issueDate": {
                                     "type": "string",
+                                    "format": "date",
                                     "nullable": true
                                   },
                                   "dueDate": {
                                     "type": "string",
+                                    "format": "date",
                                     "nullable": true
                                   },
                                   "currency": {
@@ -1076,10 +1086,12 @@
                                       },
                                       "issueDate": {
                                         "type": "string",
+                                        "format": "date",
                                         "nullable": true
                                       },
                                       "dueDate": {
                                         "type": "string",
+                                        "format": "date",
                                         "nullable": true
                                       },
                                       "currency": {
@@ -1172,10 +1184,12 @@
                                   },
                                   "distributionDate": {
                                     "type": "string",
+                                    "format": "date",
                                     "nullable": true
                                   },
                                   "paymentDate": {
                                     "type": "string",
+                                    "format": "date",
                                     "nullable": true
                                   },
                                   "currency": {
@@ -1209,10 +1223,12 @@
                                       },
                                       "distributionDate": {
                                         "type": "string",
+                                        "format": "date",
                                         "nullable": true
                                       },
                                       "paymentDate": {
                                         "type": "string",
+                                        "format": "date",
                                         "nullable": true
                                       },
                                       "currency": {
@@ -1277,7 +1293,8 @@
                                     ]
                                   },
                                   "effectiveDate": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "date"
                                   },
                                   "transferorCommitmentId": {
                                     "type": "string"
@@ -1314,7 +1331,8 @@
                                         ]
                                       },
                                       "effectiveDate": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "format": "date"
                                       },
                                       "transferorCommitmentId": {
                                         "type": "string"
@@ -1421,7 +1439,8 @@
                                 "type": "string"
                               },
                               "asOf": {
-                                "type": "string"
+                                "type": "string",
+                                "format": "date"
                               }
                             },
                             "required": [
@@ -1466,7 +1485,8 @@
                                 "type": "string"
                               },
                               "asOf": {
-                                "type": "string"
+                                "type": "string",
+                                "format": "date"
                               },
                               "ownershipBasis": {
                                 "type": "object",
@@ -1478,13 +1498,16 @@
                                     ]
                                   },
                                   "start": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "date"
                                   },
                                   "end": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "format": "date"
                                   },
                                   "transferCutoffDate": {
                                     "type": "string",
+                                    "format": "date",
                                     "nullable": true
                                   },
                                   "fingerprint": {
@@ -1502,7 +1525,8 @@
                                           "type": "string"
                                         },
                                         "effectiveDate": {
-                                          "type": "string"
+                                          "type": "string",
+                                          "format": "date"
                                         },
                                         "reversal": {
                                           "type": "object",
@@ -1511,7 +1535,8 @@
                                               "type": "string"
                                             },
                                             "effectiveDate": {
-                                              "type": "string"
+                                              "type": "string",
+                                              "format": "date"
                                             }
                                           },
                                           "required": [
@@ -1830,10 +1855,12 @@
                             "type": "object",
                             "properties": {
                               "periodStart": {
-                                "type": "string"
+                                "type": "string",
+                                "format": "date"
                               },
                               "periodEnd": {
-                                "type": "string"
+                                "type": "string",
+                                "format": "date"
                               }
                             },
                             "required": [
@@ -1858,10 +1885,12 @@
                                 "type": "string"
                               },
                               "periodStart": {
-                                "type": "string"
+                                "type": "string",
+                                "format": "date"
                               },
                               "periodEnd": {
-                                "type": "string"
+                                "type": "string",
+                                "format": "date"
                               },
                               "totalFeeAmount": {
                                 "type": "number",
@@ -6450,6 +6479,7 @@
           },
           "cutoverDate": {
             "type": "string",
+            "format": "date",
             "nullable": true
           },
           "reviewedSteps": {
@@ -6679,10 +6709,12 @@
           },
           "start": {
             "type": "string",
+            "format": "date",
             "nullable": true
           },
           "end": {
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "fingerprint": {
             "type": "string"
@@ -6840,7 +6872,8 @@
                         "type": "array",
                         "items": {
                           "type": "string",
-                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "format": "date"
                         }
                       },
                       "fullName": {
@@ -7590,7 +7623,8 @@
                         "type": "array",
                         "items": {
                           "type": "string",
-                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                          "format": "date"
                         }
                       },
                       "fullName": {
@@ -9442,7 +9476,9 @@
             "type": "string"
           },
           "validUntil": {
-            "type": "string"
+            "type": "string",
+            "format": "date",
+            "nullable": true
           },
           "notes": {
             "type": "string"
