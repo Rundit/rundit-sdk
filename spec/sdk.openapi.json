@@ -65,7 +65,8 @@
             "name": "cutoverDate",
             "required": false,
             "in": "query",
-            "description": "Check terms coverage for a proposed existing-fund cutover.",
+            "description": "Retained for compatibility. Setup checks are independent of the review date.",
+            "deprecated": true,
             "schema": {
               "format": "date",
               "type": "string"
@@ -95,7 +96,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Read saved Fund info and terms history even before enablement. setupGaps identifies missing prerequisites for the proposed cutover. Configured funds also include masked accounts, required and reviewed steps, historical period fingerprints, advisory readiness warnings and keyed consistency issues. Complete after all applicable steps are attested, all historical periods approved, blocking issues resolved and each remaining conflict explicitly accepted. Readiness warnings are advisory.",
+        "summary": "Read saved Fund info and terms history even before enablement. setupGaps identifies missing prerequisites. Configured funds include masked accounts, optional review progress, historical period fingerprints and advisory consistency checks.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -2149,7 +2150,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Save fundInfo (name, descriptive details, profile and a new or edited terms version) before or after enabling Fund Admin. Then initialize with onboarding.path to reuse saved fields and terms. Supplying profile fields or terms during initialization also requires fund edit permission. Supply initial terms only for a fund with no versions. Existing funds need terms effective on or before cutoverDate. Use start only for an already initialized profile. Update an existing profile, terms versions, bank accounts or cutover. Returned row IDs can be used in later batches.",
+        "summary": "Save fundInfo (name, descriptive details, profile and a new or edited terms version) before or after enabling Fund Admin. Initialize to reuse saved fields and terms. The onboarding guide is optional. Supplying profile fields or terms during initialization also requires fund edit permission. Supply initial terms only for a fund with no versions. Use start only for an already initialized profile. Update an existing profile, terms versions, bank accounts or cutover. Returned row IDs can be used in later batches.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -2452,7 +2453,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Historical posting of capital calls, distributions and unit transfers requires active existing-fund onboarding. Both effective and sent or posted dates must be on or before cutover. No notices are sent. Supply row id to correct existing history. Component types, transfer drafts and recalculation are also available under their normal fund rules. Post transfers before dependent fees and calls in separate batches using the draft receipt fingerprint. Supply full corrected allocations and adjustments, omitted distribution adjustments reset. recalculate:{} processes all pending records.",
+        "summary": "Record historical calls, distributions and transfers without emailing investors. Supply row id to correct existing history. Component types, transfer drafts and recalculation are also available under their normal fund rules. Post transfers before dependent fees and calls in separate batches using the draft receipt fingerprint. Supply full corrected allocations and adjustments, omitted distribution adjustments reset. recalculate:{} processes all pending records.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -2679,7 +2680,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Complete onboarding after reviews, passing only explicitly accepted historical conflicts with a reason for each key. Reopen a completed onboarding when permitted. The receipt records completedAt.",
+        "summary": "Mark the optional guide complete. Supply a reason for each conflict explicitly accepted. Reopen a completed onboarding when permitted. The receipt records completedAt.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -8038,6 +8039,25 @@
           }
         }
       },
+      "StartFundOnboardingDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "enum": [
+              "new_fund",
+              "existing_fund"
+            ]
+          },
+          "cutoverDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
       "InitialFundTermsDto": {
         "type": "object",
         "properties": {
@@ -8341,25 +8361,6 @@
           }
         }
       },
-      "StartFundOnboardingDto": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "enum": [
-              "new_fund",
-              "existing_fund"
-            ]
-          },
-          "cutoverDate": {
-            "type": "string",
-            "format": "date"
-          }
-        },
-        "required": [
-          "path"
-        ]
-      },
       "InitializeFundAdminDto": {
         "type": "object",
         "properties": {
@@ -8458,16 +8459,13 @@
               "type": "string"
             }
           },
-          "terms": {
-            "$ref": "#/components/schemas/InitialFundTermsDto"
-          },
           "onboarding": {
             "$ref": "#/components/schemas/StartFundOnboardingDto"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/InitialFundTermsDto"
           }
-        },
-        "required": [
-          "onboarding"
-        ]
+        }
       },
       "CreateFundTermsVersionDto": {
         "type": "object",
