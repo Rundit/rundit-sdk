@@ -105,6 +105,40 @@ const SUITES = [
   },
 ]
 
+test('metric writes and deletions send the same calendar day in the request body', async () => {
+  const { calls, mockFetch } = makeMockFetch()
+  const client = createClient({ baseUrl: BASE_URL, apiKey: 'rdt_ten_test_api_key', fetch: mockFetch })
+  const period = { date: '2026-04-01', timeframe: 'Month' }
+  const point = { ...period, value: 12, optionValue: null }
+  await client.metrics.writePoints(123, { points: [point] })
+  await client.metrics.deletePoints(123, { points: [period] })
+
+  assert.deepEqual(calls.map(({ method, body }) => [method, JSON.parse(body)]), [
+    ['PUT', { points: [point] }],
+    ['DELETE', { points: [period] }],
+  ])
+})
+
+test('a client minor preview keeps Embed on its patch release', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sdk-preview-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const stable = JSON.parse(readFileSync(new URL('./versions.json', import.meta.url), 'utf8'))
+  execFileSync(process.execPath, [fileURLToPath(new URL('./scripts/generate-sdk.cjs', import.meta.url))], {
+    env: {
+      PATH: '', // Use the checked-in stable versions without contacting npm.
+      RUNDIT_SDK_PACKAGES_DIR: dir,
+      SDK_PRERELEASE_CHANNEL: 'rc',
+      SDK_PRERELEASE_ITERATION: '42',
+      SDK_PRERELEASE_BUMP_CLIENT: 'minor',
+    },
+  })
+  const version = (key) => JSON.parse(readFileSync(join(dir, key, 'package.json'), 'utf8')).version
+  const [major, minor] = stable.client.split('.').map(Number)
+  const [embedMajor, embedMinor, patch] = stable.embed.split('.').map(Number)
+  assert.equal(version('client'), `${major}.${minor + 1}.0-rc.42`)
+  assert.equal(version('embed'), `${embedMajor}.${embedMinor}.${patch + 1}-rc.42`)
+})
+
 test('query examples preserve scalar, array and object shapes through allOf', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'sdk-allof-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))

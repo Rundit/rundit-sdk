@@ -97,17 +97,16 @@ jobs:
           SDK_DIST_TAG: ${{ steps.channel.outputs.dist_tag }}
           SDK_ALLOW_BREAKING: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_breaking || 'false' }}
 
-      - name: Classify version bump
+      - name: Classify client version bump
         id: bump
         if: steps.drift.outputs.publish == 'true'
         shell: bash
-        # TRANSITIONAL: pinned to `patch` while `latest` is still the v1 line (0.2.0).
-        # classify-bump compares vs `latest` and over-reports (breaking -> minor) until
-        # v2 is on latest. With versions.json at 0.3.0 this yields the 0.3.x line —
-        # rc = 0.3.1-rc.N, first stable = 0.3.1 — which also sidesteps the legacy
-        # 0.3.0-rc.* collisions. Restore `node scripts/classify-bump.cjs latest` once
-        # latest is on v2.
-        run: echo "type=patch" >> "$GITHUB_OUTPUT"
+        # Preview and stable must use the same baseline even after the first rc ships.
+        run: |
+          bump="$(node scripts/classify-bump.cjs latest client)"
+          # A forced release or an Embed-only change still needs a fresh version.
+          if [[ "$bump" == none ]]; then bump=patch; fi
+          echo "client=$bump" >> "$GITHUB_OUTPUT"
 
       - name: Publish rc (develop)
         if: steps.drift.outputs.publish == 'true' && steps.channel.outputs.channel == 'rc'
@@ -118,7 +117,7 @@ jobs:
           npm run sdk:publish
         env:
           SDK_PRERELEASE_CHANNEL: rc
-          SDK_PRERELEASE_BUMP: ${{ steps.bump.outputs.type }}
+          SDK_PRERELEASE_BUMP_CLIENT: ${{ steps.bump.outputs.client }}
           SDK_PRERELEASE_ITERATION: ${{ github.run_number }}
           SDK_NPM_DIST_TAG: rc
 
@@ -127,7 +126,8 @@ jobs:
         # Bump versions.json by the classified type, bake it into the packages, publish
         # to the latest tag, then commit the authoritative generated source below.
         run: |
-          npm run sdk:version:bump -- ${{ steps.bump.outputs.type }}
+          npm run sdk:version:bump -- ${{ steps.bump.outputs.client }} client
+          npm run sdk:version:bump -- patch embed
           npm run sdk:generate
           npm run sdk:publish
 

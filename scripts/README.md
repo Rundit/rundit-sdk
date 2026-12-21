@@ -49,9 +49,9 @@ is in [.github/workflows/publish.yml](../.github/workflows/publish.yml).
 | `production`  | `latest` | stable release; generated source committed back |
 
 - `versions.json` stores only **stable** release versions (bumped on `production`).
-- The bump type is **auto-derived** by `classify-bump.cjs` (no manual marker): it diffs
-  the generated surface against `latest` in both directions — breaking ⇒ `major`,
-  additive ⇒ `minor`, non-structural ⇒ `patch`, identical ⇒ `none`.
+- Both channels classify the client against `latest`. Breaking changes get a
+  minor bump before 1.0 and a major bump thereafter. Additions get a minor
+  bump. Other client releases and Embed releases get a patch bump.
 - rc versions are `bump(lastStable, type)-rc.<run_number>`; stable bumps `versions.json`.
 
 ## Files in this directory

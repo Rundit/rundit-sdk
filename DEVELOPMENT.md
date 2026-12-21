@@ -57,11 +57,15 @@ breaking changes, the manual workflow accepts `allow_breaking` independently of
 
 ### How versions are chosen
 
-The workflow currently uses a **patch** bump for both channels. For each preview
-package, the generator takes the higher of the version in [versions.json](versions.json)
-and the version tagged `latest` on npm. It increments the patch and appends
-`-rc.<run_number>`. For example, if the file declares `0.3.0` and npm lists
-`0.3.8` as stable, workflow run 42 produces `0.3.9-rc.42`.
+Both channels classify the client against npm’s stable `latest` tag. After
+generation, run `npm run sdk:classify-bump -- latest client` to check the bump.
+Pre-1.0 breaking changes get a minor bump by default. Embed keeps its patch
+bump. If publication runs with an unchanged client contract, the client also
+gets a patch.
 
-Use `npm run sdk:classify-bump -- latest` to assess the scope of a change.
-The workflow selects its bump independently of this command.
+For previews the generator takes the higher of each package’s version in
+[versions.json](versions.json) and its stable npm version. The workflow passes
+the client bump via `SDK_PRERELEASE_BUMP_CLIENT` and appends `-rc.<run_number>`.
+From `0.3.10`, run 42 with a client minor bump produces `0.4.0-rc.42` for the
+client and `0.3.11-rc.42` for Embed. Production applies the same bumps to
+`versions.json` before generation and publishes `0.4.0` and `0.3.11` respectively.

@@ -116,7 +116,8 @@ function resolvePackageVersion(packageKey, version) {
   }
 
   const prereleaseIteration = sanitizePrereleaseIdentifier(process.env.SDK_PRERELEASE_ITERATION || '0')
-  const prereleaseBump = process.env.SDK_PRERELEASE_BUMP || 'patch'
+  const prereleaseBump =
+    process.env[`SDK_PRERELEASE_BUMP_${packageKey.toUpperCase()}`] || process.env.SDK_PRERELEASE_BUMP || 'patch'
   const stableVersion = resolvePrereleaseBaseline(packageKey, version)
 
   return `${bumpStableVersion(stableVersion, prereleaseBump)}-${sanitizePrereleaseIdentifier(prereleaseChannel)}.${prereleaseIteration}`
