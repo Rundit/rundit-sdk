@@ -16005,7 +16005,9 @@
         "properties": {
           "date": {
             "type": "string",
-            "description": "Reporting period date (YYYY-MM-DD), on the first day of the month."
+            "description": "First day of the reporting month (YYYY-MM-DD). Timestamps are not accepted.",
+            "format": "date",
+            "example": "2026-04-01"
           },
           "value": {
             "type": "number",
@@ -16172,7 +16174,9 @@
         "properties": {
           "date": {
             "type": "string",
-            "description": "Reporting period date (YYYY-MM-DD), on the first day of the month."
+            "description": "First day of the reporting month (YYYY-MM-DD). Timestamps are not accepted.",
+            "format": "date",
+            "example": "2026-04-01"
           },
           "timeframe": {
             "type": "string",
