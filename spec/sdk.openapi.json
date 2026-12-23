@@ -2078,7 +2078,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Preview one fundInfo save (requires write and fund edit), closing, fee schedule, unit transfer, editImpact command or removal. Removal preview also requires fund-admin:write and fund manage permission. It reports affected records, lost approvals and removed commitments or closings. Compare the transfer calculation fingerprint before recording history.",
+        "summary": "Preview one fundInfo save (requires write and fund edit), closing, fee schedule, unit transfer, editImpact command or removal. Removal preview also requires fund-admin:write and fund manage permission. It reports affected records, lost approvals and removed commitments or closings. Compare the transfer calculation fingerprint before posting.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -2453,7 +2453,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Record historical calls, distributions and transfers without emailing investors. Supply row id to correct existing history. Use returnToDraft with kind, id and reason to withdraw a recorded or sent call or distribution from calculations before a separate removeRecords request. Component types, transfer drafts and recalculation are also available under their normal fund rules. Post transfers before dependent fees and calls in separate batches using the draft receipt fingerprint. Supply full corrected allocations and adjustments, omitted distribution adjustments reset. recalculate:{} processes all pending records.",
+        "summary": "Record historical calls and distributions without emailing investors. Post transfers on their effective dates. Supply row id to correct existing history. Use returnToDraft with kind, id and reason to withdraw a recorded or sent call or distribution from calculations while you correct it. Component types, transfer drafts and recalculation are also available under their normal fund rules. Post transfers before dependent fees and calls in separate batches using the draft receipt fingerprint. Supply full corrected allocations and adjustments, omitted distribution adjustments reset. recalculate:{} processes all pending records.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -2531,7 +2531,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Remove onboarding records with a reason per row. For recorded or sent calls and distributions, first use importHistoricalTransactions with returnToDraft in a separate request. Drafts, reversed records and canceled calls can be removed directly. Preview removal before writing. Historical transfers are reopened and removed atomically when dependencies permit. Membership uses investorId as id, preserves the shared profile and only cascades when explicitly requested. Revoking an equalization waiver uses the closing ID. Use importHistoricalTransactions with recalculate:{} to refresh automatically recalculable records.",
+        "summary": "Remove onboarding records with a reason per row. Calls and distributions of any status leave all fund figures in one request, and emails still queued are canceled. Set archive:true to keep one listed with its number, amounts and notices. Otherwise it is deleted. Numbers can be reused in either case. Automatic numbering continues from the highest number ever recorded. Preview removal before writing. Posted transfers are reopened and removed atomically when dependencies permit. Membership uses investorId as id, preserves the shared profile and only cascades when explicitly requested. Revoking an equalization waiver uses the closing ID. Use importHistoricalTransactions with recalculate:{} to refresh automatically recalculable records.",
         "tags": [
           "sdk-fund-admin"
         ],
@@ -7842,7 +7842,9 @@
               "fund_profile",
               "fee_period",
               "fee_catch_up",
-              "equalization"
+              "equalization",
+              "capital_call",
+              "distribution"
             ]
           },
           "action": {
@@ -7912,6 +7914,10 @@
           "cascade": {
             "type": "boolean",
             "description": "Membership only. Explicitly remove eligible dependent admission records."
+          },
+          "archive": {
+            "type": "boolean",
+            "description": "capital_call and distribution only. True keeps the record listed as archived with its number, amounts and notices. Otherwise it is deleted. Numbers can be reused in either case."
           }
         },
         "required": [
@@ -11024,7 +11030,7 @@
           },
           "reopenReason": {
             "type": "string",
-            "description": "To correct a posted historical transfer, supply its id, a reopenReason, and full corrected draft data retaining existing line IDs. Post again using the new receipt fingerprint."
+            "description": "To correct a posted transfer, supply its id, a reopenReason, and full corrected draft data retaining existing line IDs. Post again using the new receipt fingerprint."
           },
           "id": {
             "type": "string",
@@ -11038,23 +11044,15 @@
           "data"
         ]
       },
-      "RecordHistoricalUnitTransferDto": {
+      "PostUnitTransferDto": {
         "type": "object",
         "properties": {
           "expectedCalculationFingerprint": {
             "type": "string"
-          },
-          "postedDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "reason": {
-            "type": "string"
           }
         },
         "required": [
-          "expectedCalculationFingerprint",
-          "postedDate"
+          "expectedCalculationFingerprint"
         ]
       },
       "TransferPostingsRowDto": {
@@ -11069,7 +11067,7 @@
             "format": "uuid"
           },
           "data": {
-            "$ref": "#/components/schemas/RecordHistoricalUnitTransferDto"
+            "$ref": "#/components/schemas/PostUnitTransferDto"
           }
         },
         "required": [
