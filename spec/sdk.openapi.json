@@ -7855,6 +7855,7 @@
               "update_row",
               "replace_rows",
               "restore",
+              "archive",
               "remove"
             ]
           },
