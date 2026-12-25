@@ -1289,7 +1289,6 @@
                                     "enum": [
                                       "draft",
                                       "posted",
-                                      "reversed",
                                       "deleted"
                                     ]
                                   },
@@ -1327,7 +1326,6 @@
                                         "enum": [
                                           "draft",
                                           "posted",
-                                          "reversed",
                                           "deleted"
                                         ]
                                       },
@@ -1528,31 +1526,12 @@
                                         "effectiveDate": {
                                           "type": "string",
                                           "format": "date"
-                                        },
-                                        "reversal": {
-                                          "type": "object",
-                                          "properties": {
-                                            "id": {
-                                              "type": "string"
-                                            },
-                                            "effectiveDate": {
-                                              "type": "string",
-                                              "format": "date"
-                                            }
-                                          },
-                                          "required": [
-                                            "id",
-                                            "effectiveDate"
-                                          ],
-                                          "additionalProperties": true,
-                                          "nullable": true
                                         }
                                       },
                                       "required": [
                                         "transferId",
                                         "revisionId",
-                                        "effectiveDate",
-                                        "reversal"
+                                        "effectiveDate"
                                       ],
                                       "additionalProperties": true
                                     }
@@ -1764,7 +1743,7 @@
             "sdk-client-api-key": []
           }
         ],
-        "summary": "Read one collection. Use lpDirectory to search shared LPs by name or retrieve contacts, masked payee accounts and memberships by id. For exact organization lookup supply case-sensitive businessId and country. This exact lookup includes untyped LPs and excludes individuals. Find individual LPs by name or by their Rundit investor ID. Their personal identifiers stay masked. Use imports with idempotencyKey to recover the original receipt for the current user with write scope. Retry and receipt recovery are guaranteed for 30 days from the successful write. After purge, reusing the key can execute the write again. Check current fund or LP directory records before retrying after 30 days. Completion receipts require complete scope. Omit fundId for directory receipts. For fund records supply fundId. Omit id for lists or supply it for full detail. For lpPositions, pass asOf to read every LP or add investorId to narrow to one LP. Read totals across original and transferred commitments. ownershipBasis.transfers lists the revisions used at that date. The unitTransfers list includes deleted and reversed records.",
+        "summary": "Read one collection. Use lpDirectory to search shared LPs by name or retrieve contacts, masked payee accounts and memberships by id. For exact organization lookup supply case-sensitive businessId and country. This exact lookup includes untyped LPs and excludes individuals. Find individual LPs by name or by their Rundit investor ID. Their personal identifiers stay masked. Use imports with idempotencyKey to recover the original receipt for the current user with write scope. Retry and receipt recovery are guaranteed for 30 days from the successful write. After purge, reusing the key can execute the write again. Check current fund or LP directory records before retrying after 30 days. Completion receipts require complete scope. Omit fundId for directory receipts. For fund records supply fundId. Omit id for lists or supply it for full detail. For lpPositions, pass asOf to read every LP or add investorId to narrow to one LP. Read totals across original and transferred commitments. ownershipBasis.transfers lists the revisions used at that date. The unitTransfers list includes deleted records.",
         "tags": [
           "sdk-fund-admin"
         ],
